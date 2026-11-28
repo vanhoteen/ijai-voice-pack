@@ -4,3 +4,4 @@ pycryptodome
 charset-normalizer
 Pillow
 colorama
+flask

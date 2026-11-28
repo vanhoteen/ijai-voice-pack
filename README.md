@@ -67,7 +67,20 @@ distribuye aquí.** Déjalo en `base/tu_pack.zip`.
 
 ---
 
-## Uso
+## Interfaz web (recomendada)
+
+Una app **local** en el navegador para hacerlo todo sin tocar la terminal: subir el pack
+base, soltar tus audios, construir y enviar al robot. **Todo se queda en tu PC; los audios
+que subas no se comparten.** Sirve además el pack al robot desde el mismo servidor.
+
+```bash
+pip install flask
+export TOKEN_EXTRACTOR_DIR="$PWD/Xiaomi-cloud-tokens-extractor"
+python3 scripts/cloud_send.py --login-qr      # login una vez (QR, sin 2FA por correo)
+python3 scripts/webui.py                       # abre http://localhost:8000
+```
+
+## Uso por terminal
 
 ```bash
 # 0) Login en la nube una vez (QR evita el 2FA por correo)
