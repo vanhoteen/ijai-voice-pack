@@ -1,0 +1,6 @@
+python-miio
+requests
+pycryptodome
+charset-normalizer
+Pillow
+colorama

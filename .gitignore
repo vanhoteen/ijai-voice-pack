@@ -1,0 +1,20 @@
+# Secretos / sesión / datos personales: NUNCA subir
+*session*.json
+.ijai_cloud_session.json
+tokens*.txt
+*.token
+
+# Audio con copyright y packs base/salida (trae el tuyo)
+base/*
+!base/.gitkeep
+replacements/*
+!replacements/.gitkeep
+out/*
+!out/.gitkeep
+
+# El tokens-extractor se clona aparte
+Xiaomi-cloud-tokens-extractor/
+
+__pycache__/
+*.pyc
+.DS_Store

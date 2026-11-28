@@ -1,0 +1,108 @@
+# ijai-voice-pack
+
+Instala **voces/sonidos personalizados** en robots aspiradores Xiaomi/Mijia con chipset
+**`ijai.vacuum`** (p. ej. Robot Vacuum-Mop 2S, `ijai.vacuum.v19`) **sin rootear** y sin
+Valetudo. Funciona mandando la acción oficial `download-voice` **a través de la nube de
+Xiaomi** y sirviéndole al robot un pack `.zip` desde un servidor HTTP local.
+
+> **EN (TL;DR):** Flash custom voice/sound packs onto Xiaomi *ijai.vacuum* robots
+> **without root**. It sends the official `download-voice` MIoT action through Xiaomi's
+> cloud and serves your pack from a local HTTP server. Bring your own base pack and audio.
+
+Incluye una **demo 100 % original** (bips astromecánicos sintetizados, sin copyright) en
+[`demo/`](demo/). Escúchalos para hacerte una idea del estilo.
+
+---
+
+## ⚠️ Aviso legal
+
+- **No subas audio con copyright** a tu fork (voces de películas, packs de voz oficiales de
+  Xiaomi, sonidos de juegos…). Usa solo audio **propio, con licencia o de dominio público**.
+- Este proyecto **no incluye** ningún pack base de Xiaomi: tienes que conseguir el tuyo
+  (ver más abajo). La demo incluida es generada por código, no contiene material de terceros.
+- Úsalo bajo tu responsabilidad. Modificar la voz no toca el firmware, pero nadie te garantiza nada.
+
+---
+
+## Cómo funciona (el truco)
+
+1. Por **Wi-Fi local** el robot **ignora** `download-voice` (devuelve `-9999`). Por la **nube**
+   sí la acepta (`code: 0`) y descarga la URL que le pases, **por HTTP plano**, sin verificar
+   dominio ni TLS.
+2. El pack es un **`.zip`** con los `.mp3` en la raíz (sin carpetas) + un **`md5.ini`** que
+   lista el MD5 de cada archivo. MP3 **mono, 48000 Hz, ~128 kbps, sin etiquetas ID3**.
+3. El robot comprueba el **MD5 del zip** (se lo pasas tú) y los MD5 internos. **No hay firma.**
+4. **Clave que cuesta descubrir:** el *id* de voz que mandas **debe ser un idioma reconocido**
+   (`es_ES`, `en_US`, `ru_RU`…). Con un id inventado el robot descarga pero **lo rechaza al
+   aplicar y revierte al chino**.
+5. Otro detalle: **no reempaquetes el zip desde cero** (el descompresor del robot lo rechaza).
+   Parte de una copia del pack base y sustituye solo lo cambiado con `zip`. `build_pack.py`
+   ya lo hace así.
+
+---
+
+## Requisitos
+
+- macOS o Linux con **Python 3**, **ffmpeg** y **zip** (Info-ZIP).
+- `pip install -r requirements.txt`
+- El **[Xiaomi-cloud-tokens-extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor)**
+  (para el login en la nube y para sacar IP/token/DID de tu robot). Clónalo aparte.
+
+```bash
+pip install -r requirements.txt
+git clone https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor
+export TOKEN_EXTRACTOR_DIR="$PWD/Xiaomi-cloud-tokens-extractor"
+```
+
+## Datos que necesitas de tu robot
+
+Ejecuta el tokens-extractor: te da la **IP**, el **TOKEN** (control local) y el **DID**
+(id numérico en la nube) de tu aspirador, y el **servidor** (de/us/cn…).
+
+## Conseguir un pack base
+
+Necesitas un `.zip` de voz válido para tu modelo como base (de ahí salen los nombres de las
+91 frases). Opciones: packs de la comunidad para `ijai.vacuum`, o captúralo tú. **No se
+distribuye aquí.** Déjalo en `base/tu_pack.zip`.
+
+---
+
+## Uso
+
+```bash
+# 0) Login en la nube una vez (QR evita el 2FA por correo)
+python3 scripts/cloud_send.py --login-qr
+
+# 1) Pon tus audios en replacements/ con el nombre EXACTO de cada frase del pack base
+#    (cualquier formato). Ej: replacements/11sound_global_clean_start.wav
+#    (opcional) reparte una carpeta de bips por sentido:
+python3 scripts/map_beeps.py base/tu_pack.zip mis_clips/ replacements/
+
+# 2) Construye el pack (convierte al formato del robot y calcula md5 + size)
+python3 scripts/build_pack.py base/tu_pack.zip replacements/ out/pack.zip
+
+# 3) Sírvelo por HTTP en tu PC (misma red que el robot)
+python3 scripts/http_server.py out/ 8000
+
+# 4) Envía la orden por la nube (¡usa un id de idioma real!)
+python3 scripts/cloud_send.py <DID> es_ES http://<IP_DE_TU_PC>:8000/pack.zip <MD5>
+
+# (opcional) vigila la instalación
+python3 scripts/watch_voice.py <IP_ROBOT> <TOKEN>
+```
+
+Para **volver a la voz oficial**: cambia el idioma en la app Mi Home (reinstala el oficial).
+
+---
+
+## Generar tu propia demo de bips (sin copyright)
+
+```bash
+python3 scripts/beep_gen.py out/mi_beep.wav "una-semilla" 1.5
+```
+
+## Créditos
+
+Método documentado a base de ingeniería inversa sobre `ijai.vacuum.v19`. Login en la nube
+vía [Xiaomi-cloud-tokens-extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor).
+Licencia [MIT](LICENSE).
