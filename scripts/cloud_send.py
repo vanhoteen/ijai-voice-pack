@@ -71,6 +71,31 @@ if ARGS and ARGS[0] in ("--login", "--login-qr"):
     login_nuevo("qr" if ARGS[0] == "--login-qr" else "password")
     sys.exit(0)
 
+if ARGS and ARGS[0] == "--list":
+    # Lista tus dispositivos (DID, nombre, modelo, IP, token) usando la sesión cacheada.
+    # Con --vacuums, solo los aspiradores. Imprime JSON.
+    solo_vac = "--vacuums" in ARGS
+    c = te.PasswordXiaomiCloudConnector()
+    if not cargar(c):
+        print(json.dumps({"error": "sin sesión; haz --login-qr primero"}))
+        sys.exit(0)
+    out = []
+    try:
+        homes = c.get_homes(SERVIDOR)["result"]["homelist"]
+        for h in homes:
+            devs = c.get_devices(SERVIDOR, h["id"], c.userId)["result"]["device_info"] or []
+            for d in devs:
+                if solo_vac and "vacuum" not in (d.get("model") or ""):
+                    continue
+                out.append({"did": d.get("did"), "name": d.get("name"),
+                            "model": d.get("model"), "ip": d.get("localip"),
+                            "token": d.get("token")})
+    except Exception as e:
+        print(json.dumps({"error": f"{type(e).__name__}: {e}"}))
+        sys.exit(0)
+    print(json.dumps(out, ensure_ascii=False))
+    sys.exit(0)
+
 if len(ARGS) < 4:
     sys.exit(__doc__)
 

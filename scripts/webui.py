@@ -12,7 +12,7 @@ Arranque:
 Login en la nube (una vez, en otra terminal, evita el 2FA por correo):
     python3 scripts/cloud_send.py --login-qr
 """
-import os, socket, subprocess, sys, zipfile
+import json, os, random, shutil, socket, stat, subprocess, sys, tempfile, threading, zipfile
 from flask import Flask, request, redirect, send_file, Response
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +25,35 @@ for d in (BASE, REEMP, OUT):
 
 PUERTO = int(os.environ.get("PORT", "8000"))
 app = Flask(__name__)
-_estado = {"build": "", "send": ""}
+_estado = {"build": "", "send": "", "devices": [], "devmsg": ""}
+_login = {"state": "idle", "qr": None, "msg": ""}
+SESION = os.environ.get("SESSION_FILE", os.path.expanduser("~/.ijai_cloud_session.json"))
+
+
+def sesion_activa():
+    return os.path.exists(SESION)
+
+
+def _import_te():
+    extractor = os.environ.get("TOKEN_EXTRACTOR_DIR")
+    if not extractor or not os.path.isdir(extractor):
+        return None
+    guardado = sys.argv
+    sys.argv = ["token_extractor"]
+    if extractor not in sys.path:
+        sys.path.insert(0, extractor)
+    try:
+        import token_extractor as te
+        return te
+    finally:
+        sys.argv = guardado
+
+
+def guardar_sesion(c):
+    with open(SESION, "w") as f:
+        json.dump({"userId": c.userId, "serviceToken": c._serviceToken,
+                   "ssecurity": c._ssecurity}, f)
+    os.chmod(SESION, stat.S_IRUSR | stat.S_IWUSR)
 
 
 def ip_local():
@@ -90,6 +118,33 @@ def pagina():
          "<p class='muted'>Todo se queda en tu PC. Los audios que subas "
          "<b>no se comparten</b> ni salen de tu equipo.</p>"]
 
+    # 0. Cuenta / login
+    extractor0 = os.environ.get("TOKEN_EXTRACTOR_DIR", "")
+    h.append("<div class='card'><h2>0 · Cuenta Xiaomi (login)</h2>")
+    h.append("<p class='muted'>🔒 El login se ejecuta <b>en tu ordenador</b>. Tus credenciales "
+             "<b>no se guardan ni se envían a nadie</b>: solo hablan con los servidores oficiales "
+             "de Xiaomi para entrar. En tu equipo queda únicamente un token de sesión "
+             f"(<code>{SESION}</code>) que puedes borrar cuando quieras.</p>")
+    if not extractor0:
+        h.append("<p class='warn'>Falta <code>TOKEN_EXTRACTOR_DIR</code> para el login.</p>")
+    elif _login["state"] == "pending":
+        h.append("<p>Escanea este QR con la app <b>Mi Home</b> (perfil → escanear):</p>")
+        h.append("<img src='/qr.png' width=220 style='background:#fff;padding:8px;border-radius:8px'>")
+        h.append("<meta http-equiv=refresh content=3>")
+        h.append(f"<p class='muted'>{_login['msg']}</p>")
+    elif sesion_activa():
+        h.append("<p class='ok'>Sesión activa ✓</p>"
+                 "<form method=post action=/login_start style='display:inline'>"
+                 "<button class=sec>Volver a iniciar sesión</button></form> "
+                 "<form method=post action=/logout style='display:inline'>"
+                 "<button class=sec>Cerrar sesión (borra el token)</button></form>")
+    else:
+        h.append("<form method=post action=/login_start>"
+                 "<button>Iniciar sesión con QR</button></form>")
+        if _login["state"] == "error":
+            h.append(f"<p class='warn'>{_login['msg']}</p>")
+    h.append("</div>")
+
     # 1. Pack base
     h.append("<div class='card'><h2>1 · Pack base</h2>")
     if bz:
@@ -100,11 +155,16 @@ def pagina():
              "<input type=file name=f accept=.zip required> <button class=sec>Subir pack base</button></form></div>")
 
     # 2. Audios
-    h.append("<div class='card'><h2>2 · Tus audios</h2>")
-    h.append("<p class='muted'>Sube audios con el nombre EXACTO de la frase (cualquier formato). "
-             "O genera bips sin copyright con <code>beep_gen.py</code>.</p>")
-    h.append("<form method=post action=/upload_audio enctype=multipart/form-data>"
-             "<input type=file name=f multiple required> <button class=sec>Añadir audios</button></form>")
+    h.append("<div class='card'><h2>2 · Tus sonidos</h2>")
+    h.append("<p class='muted'>Dos formas (todo se queda en tu PC):</p>")
+    h.append("<p><b>A) Un ZIP con tus sonidos</b> y los reparto solo entre las frases "
+             "(errores→tristes, fin→alegres si el nombre lo indica; si no, al azar).</p>"
+             "<form method=post action=/upload_zip enctype=multipart/form-data>"
+             "<input type=file name=f accept=.zip required> <button class=sec>Subir ZIP y repartir</button></form>")
+    h.append("<p style='margin-top:10px'><b>B) Archivos sueltos</b> con el nombre EXACTO de la frase "
+             "(para afinar alguno). O genera bips sin copyright con <code>beep_gen.py</code>.</p>"
+             "<form method=post action=/upload_audio enctype=multipart/form-data>"
+             "<input type=file name=f multiple required> <button class=sec>Añadir sueltos</button></form>")
     if frases:
         hechas = sum(1 for n in frases if os.path.splitext(n)[0] in reemp)
         h.append(f"<p style='margin-top:10px'>Reemplazadas: <b>{hechas}</b> / {len(frases)}</p>")
@@ -131,19 +191,37 @@ def pagina():
     h.append("</div>")
 
     # 4. Enviar
-    h.append("<div class='card'><h2>4 · Enviar al robot</h2>")
-    h.append("<p class='muted'>Login una vez en terminal: "
-             "<code>python3 scripts/cloud_send.py --login-qr</code></p>")
     extractor = os.environ.get("TOKEN_EXTRACTOR_DIR", "")
+    h.append("<div class='card'><h2>4 · Enviar al robot</h2>")
     if not extractor:
-        h.append("<p class='warn'>Falta TOKEN_EXTRACTOR_DIR (ruta del tokens-extractor) para poder enviar.</p>")
-    h.append("<form method=post action=/send>"
-             "DID robot <input name=did placeholder='123456789' required> "
-             "id idioma <input name=vid value=es_ES size=6 required> "
-             "<input type=hidden name=ip value='" + ip + "'>"
-             f"<button " + ("" if (po and extractor) else "disabled") + ">Enviar al robot</button>"
-             f"<p class='muted'>El robot descargará de <code>http://{ip}:{PUERTO}/pack.zip</code></p>"
-             "</form>")
+        h.append("<p class='warn'>Falta <code>TOKEN_EXTRACTOR_DIR</code> (ruta del tokens-extractor) "
+                 "para poder enviar. Arranca con esa variable de entorno.</p>")
+    if sesion_activa():
+        h.append("<p class='muted'>Sesión iniciada (paso 0) ✓</p>")
+    else:
+        h.append("<p class='warn'>Primero inicia sesión en el paso 0.</p>")
+    # Elegir robot de una lista (DID automático)
+    h.append("<form method=post action=/devices style='display:inline'>"
+             "<button class=sec " + ("" if extractor else "disabled") + ">🔄 Buscar mis robots</button></form>")
+    if _estado["devmsg"]:
+        h.append(f" <span class='muted'>{_estado['devmsg']}</span>")
+    devs = _estado["devices"]
+    h.append("<form method=post action=/send style='margin-top:10px'>")
+    if devs:
+        h.append("Robot <select name=did>")
+        for d in devs:
+            h.append(f"<option value='{d['did']}'>{d.get('name','?')} · {d.get('model','')} "
+                     f"(DID {d['did']})</option>")
+        h.append("</select> ")
+    else:
+        h.append("DID robot <input name=did placeholder='pulsa «Buscar mis robots»' required> ")
+    h.append("id idioma <select name=vid>"
+             "<option>es_ES</option><option>en_US</option><option>ru_RU</option>"
+             "<option>it_IT</option><option>fr_FR</option><option>de_DE</option></select> "
+             f"<input type=hidden name=ip value='{ip}'>"
+             + (f"<button " + ("" if (po and extractor) else "disabled") + ">Enviar al robot</button>")
+             + f"<p class='muted'>El robot descargará de <code>http://{ip}:{PUERTO}/pack.zip</code>. "
+               "El id DEBE ser un idioma real (es_ES…), no uno inventado.</p></form>")
     if _estado["send"]:
         h.append(f"<pre class='muted'>{_estado['send']}</pre>")
     h.append("</div>")
@@ -195,6 +273,108 @@ def build():
 def servir_pack():
     po = pack_out()
     return send_file(po) if po else ("no hay pack", 404)
+
+
+@app.route("/login_start", methods=["POST"])
+def login_start():
+    te = _import_te()
+    if te is None:
+        _login.update(state="error", msg="Falta TOKEN_EXTRACTOR_DIR")
+        return redirect("/")
+    c = te.QrCodeXiaomiCloudConnector()
+    try:
+        if not c.login_step_1():
+            _login.update(state="error", msg="No se pudo generar el QR.")
+            return redirect("/")
+        img = c._session.get(c._qr_image_url).content
+    except Exception as e:
+        _login.update(state="error", msg=f"{type(e).__name__}: {e}")
+        return redirect("/")
+    _login.update(state="pending", qr=img, msg="Esperando a que escanees el QR…")
+
+    def run():
+        try:
+            if c.login_step_3() and c.login_step_4():
+                guardar_sesion(c)
+                _login.update(state="done", qr=None, msg="Sesión iniciada ✓")
+            else:
+                _login.update(state="error", qr=None, msg="Login no completado (caducó el QR).")
+        except Exception as e:
+            _login.update(state="error", qr=None, msg=f"{type(e).__name__}: {e}")
+
+    threading.Thread(target=run, daemon=True).start()
+    return redirect("/")
+
+
+@app.route("/qr.png")
+def qr_png():
+    if _login["qr"]:
+        return Response(_login["qr"], mimetype="image/png")
+    return ("", 404)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    if os.path.exists(SESION):
+        os.remove(SESION)
+    _login.update(state="idle", qr=None, msg="")
+    _estado["devices"] = []
+    return redirect("/")
+
+
+@app.route("/devices", methods=["POST"])
+def devices():
+    r = subprocess.run([sys.executable, os.path.join(SCR, "cloud_send.py"),
+                        "--list", "--vacuums"], capture_output=True, text=True,
+                       env=os.environ.copy())
+    try:
+        d = json.loads((r.stdout or "").strip().splitlines()[-1])
+    except Exception:
+        d = {"error": (r.stdout + r.stderr)[:200]}
+    if isinstance(d, list):
+        _estado["devices"] = d
+        _estado["devmsg"] = f"{len(d)} robot(s) encontrados." if d else "sin aspiradores."
+    else:
+        _estado["devices"] = []
+        _estado["devmsg"] = d.get("error", "error") + " (¿has hecho --login-qr?)"
+    return redirect("/")
+
+
+@app.route("/upload_zip", methods=["POST"])
+def upload_zip():
+    """Reparte los audios de un ZIP entre las frases del pack base (round-robin)."""
+    frases = frases_base()
+    if not frases:
+        return redirect("/")
+    f = request.files["f"]
+    tmp = tempfile.mkdtemp(prefix="zip_")
+    try:
+        zp = os.path.join(tmp, "in.zip")
+        f.save(zp)
+        ex = os.path.join(tmp, "ex")
+        with zipfile.ZipFile(zp) as z:
+            z.extractall(ex)
+        clips = []
+        for raiz, _, files in os.walk(ex):
+            for n in files:
+                if n.lower().endswith((".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac", ".aiff")):
+                    clips.append(os.path.join(raiz, n))
+        clips.sort()
+        random.Random("reparto").shuffle(clips)
+        if not clips:
+            _estado["build"] = "El ZIP no tenía audios reconocibles."
+            return redirect("/")
+        for f2 in os.listdir(REEMP):
+            if not f2.startswith("."):
+                os.remove(os.path.join(REEMP, f2))
+        for i, frase in enumerate(frases):
+            src = clips[i % len(clips)]
+            ext = os.path.splitext(src)[1]
+            shutil.copy2(src, os.path.join(REEMP, os.path.splitext(frase)[0] + ext))
+        _estado["build"] = f"Repartidos {len(clips)} sonidos entre {len(frases)} frases."
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return redirect("/")
 
 
 @app.route("/send", methods=["POST"])

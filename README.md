@@ -76,9 +76,17 @@ que subas no se comparten.** Sirve además el pack al robot desde el mismo servi
 ```bash
 pip install flask
 export TOKEN_EXTRACTOR_DIR="$PWD/Xiaomi-cloud-tokens-extractor"
-python3 scripts/cloud_send.py --login-qr      # login una vez (QR, sin 2FA por correo)
 python3 scripts/webui.py                       # abre http://localhost:8000
 ```
+
+Desde la web: **inicias sesión con QR** (escaneas con la app Mi Home), pulsas **Buscar mis
+robots** (el DID se rellena solo), subes un **ZIP con tus sonidos** (se reparten entre las
+frases), **Construir** y **Enviar**.
+
+> **Privacidad:** el login se ejecuta **en tu ordenador**. Tus credenciales **no se guardan
+> ni se envían a nadie**: solo hablan con los servidores oficiales de Xiaomi para entrar. En
+> tu equipo queda solo un token de sesión local (`~/.ijai_cloud_session.json`), que puedes
+> borrar desde la propia web ("Cerrar sesión").
 
 ## Uso por terminal
 
