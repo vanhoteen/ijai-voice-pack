@@ -59,11 +59,30 @@ export TOKEN_EXTRACTOR_DIR="$PWD/Xiaomi-cloud-tokens-extractor"
 Ejecuta el tokens-extractor: te da la **IP**, el **TOKEN** (control local) y el **DID**
 (id numérico en la nube) de tu aspirador, y el **servidor** (de/us/cn…).
 
-## Conseguir un pack base
+## Pack base
 
-Necesitas un `.zip` de voz válido para tu modelo como base (de ahí salen los nombres de las
-91 frases). Opciones: packs de la comunidad para `ijai.vacuum`, o captúralo tú. **No se
-distribuye aquí.** Déjalo en `base/tu_pack.zip`.
+Es la *plantilla* con las 91 frases (define los nombres y la estructura). Dos opciones:
+
+- **Crear uno de ejemplo con un clic** (recomendado): botón "Crear pack base de ejemplo" en
+  la web, o `python3 scripts/make_base_template.py phrases_ijai_vacuum_v19.tsv base/base.zip`.
+  Son **bips sintéticos originales** (sin copyright) con los 91 nombres correctos: funciona
+  tal cual y ya suena a dróide.
+- **Usar uno oficial** de tu modelo si lo tienes. **No se distribuye aquí** (es audio de
+  Xiaomi). Déjalo en `base/tu_pack.zip`.
+
+La lista de frases (con descripción de cuándo suena cada una) está en
+[`phrases_ijai_vacuum_v19.tsv`](phrases_ijai_vacuum_v19.tsv) y se ve también en la web.
+
+## Fuentes de sonido
+
+Pon **solo audio que tengas derecho a usar** (propio, con licencia o de dominio público):
+
+- El **generador de bips** incluido (`beep_gen.py`): original, sin copyright.
+- Bancos con licencia clara, p. ej. [freesound.org](https://freesound.org) (busca CC0).
+- Existen sets de sonidos para dróides en la comunidad de montadores (p. ej.
+  [PrintedDroid/Astromech-Sounds](https://github.com/PrintedDroid/Astromech-Sounds)).
+  **Comprueba tú la licencia y úsalos solo para uso personal**: muchos contienen audio de
+  películas con copyright y no son redistribuibles. Este proyecto no incluye ni aloja ese audio.
 
 ---
 

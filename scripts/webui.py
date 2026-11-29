@@ -23,7 +23,20 @@ SCR = os.path.join(RAIZ, "scripts")
 for d in (BASE, REEMP, OUT):
     os.makedirs(d, exist_ok=True)
 
+TSV_FRASES = os.path.join(RAIZ, "phrases_ijai_vacuum_v19.tsv")
 PUERTO = int(os.environ.get("PORT", "8000"))
+
+
+def descripciones():
+    d = {}
+    if os.path.exists(TSV_FRASES):
+        for linea in open(TSV_FRASES):
+            linea = linea.rstrip("\n")
+            if not linea or linea.startswith("#") or "\t" not in linea:
+                continue
+            nombre, desc = linea.split("\t", 1)
+            d[os.path.splitext(nombre.strip())[0]] = desc.strip()
+    return d
 app = Flask(__name__)
 _estado = {"build": "", "send": "", "devices": [], "devmsg": ""}
 _login = {"state": "idle", "qr": None, "msg": ""}
@@ -150,9 +163,16 @@ def pagina():
     if bz:
         h.append(f"Cargado: <code>{os.path.basename(bz)}</code> · {len(frases)} frases <span class='ok'>✓</span>")
     else:
-        h.append("<span class='warn'>Falta el pack base (.zip del idioma oficial de tu modelo).</span>")
-    h.append("<form method=post action=/upload_base enctype=multipart/form-data style='margin-top:8px'>"
-             "<input type=file name=f accept=.zip required> <button class=sec>Subir pack base</button></form></div>")
+        h.append("<span class='warn'>Falta el pack base.</span> Puedes crear uno de ejemplo "
+                 "(bips sintéticos originales, sin copyright) con un clic:")
+    h.append("<div style='margin-top:8px'>"
+             "<form method=post action=/make_base style='display:inline'>"
+             "<button>✨ Crear pack base de ejemplo</button></form> "
+             "<form method=post action=/upload_base enctype=multipart/form-data style='display:inline'>"
+             "<input type=file name=f accept=.zip required> <button class=sec>o subir el tuyo</button></form></div>")
+    if _estado.get("basemsg"):
+        h.append(f"<p class='muted'>{_estado['basemsg']}</p>")
+    h.append("</div>")
 
     # 2. Audios
     h.append("<div class='card'><h2>2 · Tus sonidos</h2>")
@@ -166,14 +186,17 @@ def pagina():
              "<form method=post action=/upload_audio enctype=multipart/form-data>"
              "<input type=file name=f multiple required> <button class=sec>Añadir sueltos</button></form>")
     if frases:
+        desc = descripciones()
         hechas = sum(1 for n in frases if os.path.splitext(n)[0] in reemp)
-        h.append(f"<p style='margin-top:10px'>Reemplazadas: <b>{hechas}</b> / {len(frases)}</p>")
-        h.append("<div style='max-height:180px;overflow:auto'>")
+        h.append(f"<p style='margin-top:10px'>Reemplazadas: <b>{hechas}</b> / {len(frases)} "
+                 "<span class='muted'>(pasa el ratón para ver qué dice cada una)</span></p>")
+        h.append("<table><tr><td><b>frase (nombre de archivo)</b></td><td><b>cuándo suena</b></td></tr>")
         for n in frases:
             base = os.path.splitext(n)[0]
-            cls = "pill m" if base in reemp else "pill"
-            h.append(f"<span class='{cls}'>{base}</span>")
-        h.append("</div>")
+            marca = "✅ " if base in reemp else ""
+            h.append(f"<tr><td title='{n}'>{marca}<code>{base}</code></td>"
+                     f"<td class='muted'>{desc.get(base, '')}</td></tr>")
+        h.append("</table>")
     if reemp:
         h.append("<form method=post action=/clear_audio style='margin-top:8px'>"
                  "<button class=sec>Vaciar mis audios</button></form>")
@@ -231,6 +254,17 @@ def pagina():
 @app.route("/")
 def index():
     return Response(pagina(), mimetype="text/html")
+
+
+@app.route("/make_base", methods=["POST"])
+def make_base():
+    r = subprocess.run([sys.executable, os.path.join(SCR, "make_base_template.py"),
+                        TSV_FRASES, os.path.join(BASE, "base.zip")],
+                       capture_output=True, text=True)
+    _estado["basemsg"] = ("Pack base de ejemplo creado ✓"
+                          if os.path.exists(os.path.join(BASE, "base.zip"))
+                          else "Error: " + (r.stdout + r.stderr)[-200:])
+    return redirect("/")
 
 
 @app.route("/upload_base", methods=["POST"])
