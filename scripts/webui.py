@@ -241,10 +241,12 @@ def pagina():
     h.append("id idioma <select name=vid>"
              "<option>es_ES</option><option>en_US</option><option>ru_RU</option>"
              "<option>it_IT</option><option>fr_FR</option><option>de_DE</option></select> "
-             f"<input type=hidden name=ip value='{ip}'>"
-             + (f"<button " + ("" if (po and extractor) else "disabled") + ">Enviar al robot</button>")
-             + f"<p class='muted'>El robot descargará de <code>http://{ip}:{PUERTO}/pack.zip</code>. "
-               "El id DEBE ser un idioma real (es_ES…), no uno inventado.</p></form>")
+             + (f"<button " + ("" if (po and extractor) else "disabled") + ">Enviar al robot</button>"))
+    h.append(f"<p style='margin-top:8px'>IP de este PC (detectada; cámbiala solo si el robot "
+             f"no la alcanza): <input name=ip value='{ip}' size=15> "
+             f"<span class='muted'>→ el robot descargará de <code>http://{ip}:{PUERTO}/pack.zip</code></span></p>")
+    h.append("<p class='muted'>El id DEBE ser un idioma real (es_ES, en_US…), no uno inventado. "
+             "El PC y el robot deben estar en la misma red.</p></form>")
     if _estado["send"]:
         h.append(f"<pre class='muted'>{_estado['send']}</pre>")
     h.append("</div>")
