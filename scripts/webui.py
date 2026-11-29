@@ -177,8 +177,11 @@ def pagina():
     # 2. Audios
     h.append("<div class='card'><h2>2 · Tus sonidos</h2>")
     h.append("<p class='muted'>Dos formas (todo se queda en tu PC):</p>")
-    h.append("<p><b>A) Un ZIP con tus sonidos</b> y los reparto solo entre las frases "
-             "(errores→tristes, fin→alegres si el nombre lo indica; si no, al azar).</p>"
+    h.append("<p><b>A) Un ZIP con tus sonidos</b> y los reparto solo entre las 91 frases. "
+             "Si aún no hay pack base, se crea uno automáticamente. "
+             "<span class='muted'>(Sirve cualquier carpeta de sonidos comprimida; p. ej. sets "
+             "de la comunidad como PrintedDroid/Astromech-Sounds — comprueba su licencia y úsalos "
+             "solo para uso personal.)</span></p>"
              "<form method=post action=/upload_zip enctype=multipart/form-data>"
              "<input type=file name=f accept=.zip required> <button class=sec>Subir ZIP y repartir</button></form>")
     h.append("<p style='margin-top:10px'><b>B) Archivos sueltos</b> con el nombre EXACTO de la frase "
@@ -238,15 +241,19 @@ def pagina():
         h.append("</select> ")
     else:
         h.append("DID robot <input name=did placeholder='pulsa «Buscar mis robots»' required> ")
-    h.append("id idioma <select name=vid>"
-             "<option>es_ES</option><option>en_US</option><option>ru_RU</option>"
+    h.append("Idioma a sustituir <select name=vid>"
+             "<option>ru_RU</option><option>es_ES</option><option>en_US</option>"
              "<option>it_IT</option><option>fr_FR</option><option>de_DE</option></select> "
              + (f"<button " + ("" if (po and extractor) else "disabled") + ">Enviar al robot</button>"))
+    h.append("<p class='muted'>Tu pack ocupa el <b>hueco de ese idioma</b> oficial. Elige uno "
+             "que <b>no uses</b> (p. ej. Ruso) para no perder el tuyo; luego, para oír tu voz, "
+             "cambia el robot a ese idioma en la app Mi Home. (Si eliges el que ya usas, la oyes "
+             "directamente pero pierdes la voz oficial, recuperable.) Debe ser un idioma real, "
+             "no inventado.</p>")
     h.append(f"<p style='margin-top:8px'>IP de este PC (detectada; cámbiala solo si el robot "
              f"no la alcanza): <input name=ip value='{ip}' size=15> "
-             f"<span class='muted'>→ el robot descargará de <code>http://{ip}:{PUERTO}/pack.zip</code></span></p>")
-    h.append("<p class='muted'>El id DEBE ser un idioma real (es_ES, en_US…), no uno inventado. "
-             "El PC y el robot deben estar en la misma red.</p></form>")
+             f"<span class='muted'>→ el robot descargará de <code>http://{ip}:{PUERTO}/pack.zip</code>. "
+             "El PC y el robot deben estar en la misma red.</span></p></form>")
     if _estado["send"]:
         h.append(f"<pre class='muted'>{_estado['send']}</pre>")
     h.append("</div>")
@@ -407,9 +414,16 @@ def devices():
 
 @app.route("/upload_zip", methods=["POST"])
 def upload_zip():
-    """Reparte los audios de un ZIP entre las frases del pack base (round-robin)."""
+    """Reparte los audios de un ZIP entre las frases del pack base (round-robin).
+    Si aún no hay pack base, crea uno de ejemplo automáticamente."""
+    if not base_zip():
+        subprocess.run([sys.executable, os.path.join(SCR, "make_base_template.py"),
+                        TSV_FRASES, os.path.join(BASE, "base.zip")],
+                       capture_output=True, text=True)
+        _estado["basemsg"] = "Pack base de ejemplo creado automáticamente ✓"
     frases = frases_base()
     if not frases:
+        _estado["build"] = "No se pudo preparar el pack base."
         return redirect("/")
     f = request.files["f"]
     tmp = tempfile.mkdtemp(prefix="zip_")
