@@ -250,12 +250,41 @@ def pagina():
     if _estado["send"]:
         h.append(f"<pre class='muted'>{_estado['send']}</pre>")
     h.append("</div>")
+
+    # 5. Probar voz (sin limpiar)
+    h.append("<div class='card'><h2>5 · Probar voz</h2>")
+    h.append("<p class='muted'>«Localizar» hace que el robot diga <b>«¡Estoy aquí!»</b> sin "
+             "limpiar ni moverse (es el único sonido que se puede disparar a demanda). "
+             "El resto de frases solo suenan en su evento.</p>")
+    h.append("<form method=post action=/test>")
+    if devs:
+        h.append("Robot <select name=did>")
+        for d in devs:
+            h.append(f"<option value='{d['did']}'>{d.get('name','?')} (DID {d['did']})</option>")
+        h.append("</select> ")
+    else:
+        h.append("DID <input name=did placeholder='pulsa «Buscar mis robots»' required> ")
+    h.append("<button " + ("" if extractor else "disabled") + ">🔊 Localizar (probar voz)</button></form>")
+    if _estado.get("testmsg"):
+        h.append(f"<pre class='muted'>{_estado['testmsg']}</pre>")
+    h.append("</div>")
     return "\n".join(h)
 
 
 @app.route("/")
 def index():
     return Response(pagina(), mimetype="text/html")
+
+
+@app.route("/test", methods=["POST"])
+def test():
+    did = request.form.get("did", "").strip()
+    if did:
+        r = subprocess.run([sys.executable, os.path.join(SCR, "cloud_send.py"),
+                            "--setprop", did, "4", "1", "true"],
+                           capture_output=True, text=True, env=os.environ.copy())
+        _estado["testmsg"] = (r.stdout + r.stderr).strip()
+    return redirect("/")
 
 
 @app.route("/make_base", methods=["POST"])

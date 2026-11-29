@@ -71,6 +71,26 @@ if ARGS and ARGS[0] in ("--login", "--login-qr"):
     login_nuevo("qr" if ARGS[0] == "--login-qr" else "password")
     sys.exit(0)
 
+if ARGS and ARGS[0] == "--setprop":
+    # Fija una propiedad MIoT por la nube. Uso: --setprop DID SIID PIID VALOR
+    # Ej. localizar/«¡estoy aquí!» (sin limpiar): --setprop DID 4 1 true
+    did, siid, piid, val = ARGS[1], int(ARGS[2]), int(ARGS[3]), ARGS[4]
+    if val.lower() in ("true", "false"):
+        v = val.lower() == "true"
+    else:
+        try:
+            v = int(val)
+        except ValueError:
+            v = val
+    c = te.PasswordXiaomiCloudConnector()
+    if not cargar(c):
+        sys.exit("Sin sesión; haz --login-qr primero.")
+    url = c.get_api_url(SERVIDOR) + "/miotspec/prop/set"
+    params = {"data": json.dumps({"params": [{"did": did, "siid": siid,
+                                              "piid": piid, "value": v}]})}
+    print("Respuesta:", json.dumps(c.execute_api_call_encrypted(url, params), ensure_ascii=False))
+    sys.exit(0)
+
 if ARGS and ARGS[0] == "--list":
     # Lista tus dispositivos (DID, nombre, modelo, IP, token) usando la sesión cacheada.
     # Con --vacuums, solo los aspiradores. Imprime JSON.
