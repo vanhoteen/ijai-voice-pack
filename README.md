@@ -9,6 +9,20 @@ Envía la acción oficial `download-voice` a través de la nube de Xiaomi y sirv
 > **without root**. It sends the official `download-voice` MIoT action through Xiaomi's
 > cloud and serves your pack from a local HTTP server. Bring your own base pack and audio.
 
+## Capturas
+
+**Preparar sonidos**
+
+![Pantalla de inicio de sesión y carga de sonidos](docs/screenshots/01-prepara-sonidos.png)
+
+**Elegir las frases que quieres cambiar**
+
+![Lista de frases del aspirador](docs/screenshots/02-frases.png)
+
+**Construir el pack, enviarlo y probar la voz**
+
+![Envío del pack y prueba de voz](docs/screenshots/03-envia-y-prueba.png)
+
 Incluye una **demo 100 % original** (bips astromecánicos sintetizados, sin copyright) en
 [`demo/`](demo/). Escúchalos para hacerte una idea del estilo.
 
