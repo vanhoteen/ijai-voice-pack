@@ -9,6 +9,43 @@ Envía la acción oficial `download-voice` a través de la nube de Xiaomi y sirv
 > **without root**. It sends the official `download-voice` MIoT action through Xiaomi's
 > cloud and serves your pack from a local HTTP server. Bring your own base pack and audio.
 
+## Abrir la interfaz
+
+Abre Terminal. En Mac puedes encontrarla con **⌘ Espacio** y escribiendo «Terminal».
+Necesitas Python 3, `ffmpeg` y `zip`. Si usas Homebrew, instala lo que te falte con:
+
+```bash
+brew install python ffmpeg zip
+```
+
+En Debian o Ubuntu, puedes instalar esos requisitos con `sudo apt install python3 python3-venv ffmpeg zip`.
+
+Copia y pega este bloque completo en Terminal. Descarga el proyecto y prepara el entorno
+la primera vez:
+
+```bash
+git clone https://github.com/vanhoteen/ijai-voice-pack.git
+cd ijai-voice-pack
+git clone https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export TOKEN_EXTRACTOR_DIR="$PWD/Xiaomi-cloud-tokens-extractor"
+python3 scripts/webui.py
+```
+
+Cuando Terminal muestre `http://localhost:8000`, abre esa dirección en Safari o en tu
+navegador. Deja Terminal abierta mientras uses la interfaz.
+
+La próxima vez, abre Terminal y pega esto. Si guardaste la carpeta en otro sitio, ajusta la primera línea:
+
+```bash
+cd ijai-voice-pack
+source .venv/bin/activate
+export TOKEN_EXTRACTOR_DIR="$PWD/Xiaomi-cloud-tokens-extractor"
+python3 scripts/webui.py
+```
+
 ## Capturas
 
 **Preparar sonidos**
@@ -112,10 +149,13 @@ que subas no se comparten.**
 > escucha en la red pero sirve **únicamente `/pack.zip`** (puerto `PORT+1`, 8001 por defecto),
 > que es lo único que el robot necesita descargar.
 
+Si ya has preparado el proyecto con las instrucciones de arriba, abre la interfaz con:
+
 ```bash
-pip install flask
+cd ijai-voice-pack
+source .venv/bin/activate
 export TOKEN_EXTRACTOR_DIR="$PWD/Xiaomi-cloud-tokens-extractor"
-python3 scripts/webui.py                       # abre http://localhost:8000
+python3 scripts/webui.py
 ```
 
 Desde la web: **inicia sesión con QR** (escanea con la app Mi Home), luego elige cómo preparar

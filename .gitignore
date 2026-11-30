@@ -18,3 +18,6 @@ Xiaomi-cloud-tokens-extractor/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Entorno local de Python
+.venv/
