@@ -29,8 +29,7 @@ home-automation
 
 - NO renombra falta: `ijai-voice-pack` está bien. Con la descripción y los topics es
   localizable buscando "Xiaomi vacuum custom voice".
-- El email de autor de los commits es genérico a propósito (sin datos personales). Si se
-  quiere atribución en GitHub, reescribir el autor antes del primer push con el noreply
-  personal del propietario (`ID+usuario@users.noreply.github.com`, en Settings → Emails).
+- Autor de los commits: `David Villarejo <43113270+vanhoteen@users.noreply.github.com>`
+  (noreply personal de GitHub, ya aplicado a todo el historial).
 - Antes de `git push`: confirmar que `base/`, `replacements/` y `out/` van vacías (solo
   `.gitkeep`) y que no se ha colado ningún `*session*.json` ni `tokens*.txt`.
