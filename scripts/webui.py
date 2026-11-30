@@ -141,8 +141,8 @@ def pagina():
     h.append("<div class='card'><h2>0 · Cuenta Xiaomi (login)</h2>")
     h.append("<p class='muted'>🔒 El login se ejecuta <b>en tu ordenador</b>. Tus credenciales "
              "<b>no se guardan ni se envían a nadie</b>: solo hablan con los servidores oficiales "
-             "de Xiaomi para entrar. En tu equipo queda únicamente un token de sesión "
-             f"(<code>{SESION}</code>) que puedes borrar cuando quieras.</p>")
+             "de Xiaomi para entrar. En tu equipo queda únicamente un token de sesión local "
+             "que puedes borrar desde aquí cuando quieras.</p>")
     if not extractor0:
         h.append("<p class='warn'>Falta <code>TOKEN_EXTRACTOR_DIR</code> para el login.</p>")
     elif _login["state"] == "pending":

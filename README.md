@@ -166,8 +166,8 @@ elige un idioma y pulsa **Enviar al robot**. Para probarlo, usa **Localizar** (d
 
 > **Privacidad:** el login se ejecuta **en tu ordenador**. Tus credenciales **no se guardan
 > ni se envían a nadie**: solo hablan con los servidores oficiales de Xiaomi para entrar. En
-> tu equipo queda solo un token de sesión local (`~/.ijai_cloud_session.json`), que puedes
-> borrar desde la propia web ("Cerrar sesión").
+> tu equipo queda solo un token de sesión local, que puedes borrar desde la propia web
+> ("Cerrar sesión").
 
 ## Uso por terminal
 
