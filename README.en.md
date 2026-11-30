@@ -44,7 +44,11 @@ export TOKEN_EXTRACTOR_DIR="$PWD/Xiaomi-cloud-tokens-extractor"
 python3 scripts/webui.py
 ```
 
-## Screenshots
+## Video and screenshots
+
+### Video
+
+[![Watch the demo video](https://img.youtube.com/vi/O13gwCj7Ff8/hqdefault.jpg)](https://youtu.be/O13gwCj7Ff8)
 
 **Add sounds**
 
