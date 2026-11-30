@@ -1,6 +1,4 @@
-# Datos para publicar el repo en GitHub
-
-Para quien cree el repositorio (p. ej. otra IA). Nada de esto es sensible.
+# Datos para publicar el repositorio en GitHub
 
 ## Descripción (campo "Description")
 
