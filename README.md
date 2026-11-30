@@ -1,5 +1,7 @@
 # Ponle la voz que quieras a tu aspirador Xiaomi
 
+[🇪🇸 Español](README.md) · [🇬🇧 English](README.en.md)
+
 Cambia las voces del Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`) sin root.
 También puede servir con otros robots Xiaomi/Mijia que usen el chipset `ijai.vacuum`.
 Envía la acción oficial `download-voice` a través de la nube de Xiaomi y sirve el pack
@@ -143,6 +145,8 @@ Pon **solo audio que tengas derecho a usar** (propio, con licencia o de dominio 
 Una app **local** en el navegador para hacerlo todo sin tocar la terminal: subir el pack
 base, soltar tus audios, construir y enviar al robot. **Todo se queda en tu PC; los audios
 que subas no se comparten.**
+
+Usa las banderas de arriba para cambiar la interfaz entre español e inglés.
 
 > **Seguridad:** el panel (sesión, enviar, cerrar sesión) escucha **solo en `127.0.0.1`**:
 > nadie más de tu red puede abrirlo ni usar tu sesión. En paralelo, un segundo servidor

@@ -117,6 +117,7 @@ body{font-family:system-ui,Arial;max-width:900px;margin:24px auto;padding:0 16px
 background:#0f1115;color:#e6e6e6}h1{font-size:22px}h2{font-size:16px;color:#9ad}
 .card{background:#171a21;border:1px solid #262b36;border-radius:10px;padding:16px;margin:14px 0}
 .ok{color:#7dd787}.warn{color:#e6b85c}.muted{color:#8a92a6;font-size:13px}
+.lang{text-align:right;font-size:14px}.lang a{color:#9ad;margin-left:12px}
 button{background:#3b82f6;color:#fff;border:0;border-radius:7px;padding:9px 14px;cursor:pointer;font-size:14px}
 button.sec{background:#374151}input,select{background:#0f1115;color:#e6e6e6;border:1px solid #333;border-radius:6px;padding:7px}
 code{background:#0b0d11;padding:2px 6px;border-radius:4px}
@@ -125,14 +126,168 @@ code{background:#0b0d11;padding:2px 6px;border-radius:4px}
 td{border-bottom:1px solid #222;padding:4px}</style>"""
 
 
-def pagina():
+TR_EN = {
+    "Ponle la voz que quieras a tu aspirador Xiaomi": "Make your Xiaomi vacuum speak with your own sounds",
+    "Probado con Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`). ": "Tested with the Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`). ",
+    "Todo se queda en tu PC: los audios que subas ": "Your files stay on your computer. Audio you upload ",
+    "no se comparten": "is not shared",
+    " ni salen de tu equipo.": " or sent anywhere.",
+    "0 · Cuenta Xiaomi (login)": "0 · Xiaomi account (sign-in)",
+    "🔒 El login se ejecuta ": "🔒 Sign-in runs ",
+    "en tu ordenador": "on your computer",
+    ". Tus credenciales ": ". Your password ",
+    "no se guardan ni se envían a nadie": "is not saved or sent to anyone",
+    ": solo hablan con los servidores oficiales ": ". The app only talks to Xiaomi's official servers ",
+    "de Xiaomi para entrar. En tu equipo queda únicamente un token de sesión local ": "to sign you in. A local session token stays on your computer ",
+    "que puedes borrar desde aquí cuando quieras.": "and you can delete it here at any time.",
+    "1 · Pack base": "1 · Base pack", "2 · Tus sonidos": "2 · Your sounds",
+    "3 · Construir pack": "3 · Build pack", "4 · Enviar al robot": "4 · Send to robot",
+    "5 · Probar voz": "5 · Try the voice",
+    "Falta el pack base.": "The base pack is missing.",
+    " Puedes crear uno de ejemplo ": " You can make an example pack ",
+    "(bips sintéticos originales, sin copyright) con un clic:": "(original beeps made with code) with one click:",
+    "Crear pack base de ejemplo": "Create example base pack", "o subir el tuyo": "or upload yours",
+    "Cargado:": "Loaded:", "frases": "sounds", "Pack base de ejemplo creado ✓": "Example base pack created ✓",
+    "Flujo fácil: 1) inicia sesión, 2) añade sonidos, ": "Quick steps: 1) sign in, 2) add sounds, ",
+    "3) construye ": "3) build ", " y 4) envíalo al robot.": " and 4) send it to your robot.",
+    "A) Usar un ZIP de sonidos (lo más fácil)": "A) Use a sound ZIP (the easiest way)",
+    "reparte automáticamente sus audios entre las 91 frases. Después ve a ": "spreads its audio across the 91 sounds. Then go to ",
+    "Como ejemplos externos puedes consultar los ": "For examples, see the ",
+    "sonidos de R2-D2 de Printed Droid": "Printed Droid R2-D2 sounds", " y su ": " and its ",
+    "repositorio en GitHub": "GitHub repository",
+    "La página indica que quien los publica no tiene los derechos ": "The site says it does not own the rights to ",
+    "de los MP3: comprueba los derechos y consigue permiso antes de usarlos. No se incluyen ": "the MP3 files. Check the rights and get permission before using them. They are not included ",
+    "ni se descargan desde esta herramienta.": "or downloaded by this app.",
+    "Subir ZIP y repartir": "Upload ZIP and spread sounds",
+    "B) Sustituir sonidos concretos": "B) Replace specific sounds",
+    "sube archivos sueltos ": "upload individual files ",
+    "con el nombre EXACTO de cada frase (de las 91) para personalizar solo esas frases.": "with the EXACT name of each sound (out of 91) to replace only those sounds.",
+    "C) Probar sin buscar audios": "C) Try it without finding audio",
+    "genera bips sintéticos originales con ": "make original beeps with ",
+    "Añadir sueltos": "Add files", "Reemplazadas:": "Replaced:",
+    "(pasa el ratón para ver qué dice cada una)": "(hover to see what each sound says)",
+    "frase (nombre de archivo)": "sound (file name)", "cuándo suena": "when it plays",
+    "Vaciar mis audios": "Remove my audio", "Construir pack.zip": "Build pack.zip", "Listo: ": "Ready: ",
+    "Sesión iniciada (paso 0) ✓": "Signed in (step 0) ✓", "Primero inicia sesión en el paso 0.": "Sign in in step 0 first.",
+    "Buscar mis robots": "Find my robots", "pulsa «Buscar mis robots»": "click “Find my robots”",
+    "Idioma a sustituir ": "Language to replace ",
+    "Tu pack ocupa el ": "Your pack replaces the official voice for that ",
+    "hueco de ese idioma": "language", " oficial. Elige uno ": ". Choose one ",
+    "que <b>no uses</b> (p. ej. Ruso) para no perder el tuyo; luego, para oír tu voz, ": "you do <b>not use</b> (for example, Russian) so you keep your current voice. To hear your sounds, ",
+    "cambia el robot a ese idioma en la app Mi Home.": "choose that language for your robot in the Mi Home app.",
+    " (Si eliges el que ya usas, la oyes directamente pero pierdes la voz oficial, recuperable.) Debe ser un idioma real, no inventado.": " (If you choose your current language, you hear the new sounds right away, but lose the official voice until you restore it.) Use a real language, not a made-up one.",
+    "IP de este PC (detectada; cámbiala solo si el robot ": "This computer's IP address (detected; change it only if the robot ",
+    "no la alcanza): ": "cannot reach it): ", "→ el robot descargará de ": "→ the robot will download from ",
+    " El PC y el robot deben estar en la misma red.": " Your computer and robot must be on the same network.",
+    "«Localizar» hace que el robot diga ": "“Locate” makes the robot say ",
+    " sin limpiar ni moverse (es el único sonido que se puede disparar a demanda). ": " without cleaning or moving. This is the only sound you can play on demand. ",
+    "El resto de frases solo suenan en su evento.": "Other sounds only play when their event happens.",
+    "🔊 Localizar (probar voz)": "🔊 Locate (try the voice)", "Robot ": "Robot ", "DID robot ": "Robot DID ",
+    "Falta TOKEN_EXTRACTOR_DIR para el login.": "TOKEN_EXTRACTOR_DIR is missing. The app needs it to sign in.",
+    "Falta TOKEN_EXTRACTOR_DIR": "TOKEN_EXTRACTOR_DIR is missing",
+    "Falta <code>TOKEN_EXTRACTOR_DIR</code> (ruta del tokens-extractor) para poder enviar. Arranca con esa variable de entorno.": "<code>TOKEN_EXTRACTOR_DIR</code> (tokens extractor folder) is missing. Set it before starting the app to send a pack.",
+    "No se pudo generar el QR.": "Could not create the QR code.", "Esperando a que escanees el QR…": "Waiting for you to scan the QR code…",
+    "Sesión activa ✓": "Signed in ✓", "Volver a iniciar sesión": "Sign in again",
+    "Cerrar sesión (borra el token)": "Sign out (delete token)", "Iniciar sesión con QR": "Sign in with QR code",
+    "Escanea este QR con la app ": "Scan this QR code with the ",
+    " (perfil → escanear):": " app (Profile → Scan):",
+    "Login no completado (caducó el QR).": "Sign-in failed. The QR code expired.",
+    "Empieza limpieza programada": "Scheduled cleaning starts",
+    "Empieza limpieza de zona programada": "Scheduled area cleaning starts",
+    "Empieza barrido y fregado programado": "Scheduled vacuuming and mopping starts",
+    "Empieza barrido y fregado de zona programado": "Scheduled area vacuuming and mopping starts",
+    "Empieza barrido y fregado": "Vacuuming and mopping starts",
+    "Empieza barrido y fregado de esquinas": "Corner vacuuming and mopping starts",
+    "Empieza barrido y fregado de zona": "Area vacuuming and mopping starts",
+    "Empieza barrido y fregado de un punto": "Spot vacuuming and mopping starts",
+    "Empieza a limpiar": "Cleaning starts",
+    "Empieza limpieza de esquinas": "Corner cleaning starts",
+    "Empieza limpieza de zona": "Area cleaning starts",
+    "Empieza limpieza de un punto": "Spot cleaning starts",
+    "Empieza a crear el mapa": "Mapping starts",
+    "Mapa creado, vuelvo a la base": "Map created. Returning to the dock",
+    "Reanudo el barrido": "Resuming vacuuming",
+    "Reanudo barrido y fregado": "Resuming vacuuming and mopping",
+    "En pausa": "Paused",
+    "Limpieza terminada, vuelvo a la base": "Cleaning done. Returning to the dock",
+    "Barrido y fregado terminado, vuelvo a la base": "Vacuuming and mopping done. Returning to the dock",
+    "Batería baja, vuelvo a cargar": "Battery low. Returning to charge",
+    "Vuelvo a la base a cargar": "Returning to the dock to charge",
+    "Cancelo la vuelta a la base": "Canceling return to the dock",
+    "Cargando": "Charging",
+    "Batería cargada, reanudo la limpieza": "Battery charged. Resuming cleaning",
+    "Batería cargada, reanudo barrido y fregado": "Battery charged. Resuming vacuuming and mopping",
+    "Apagando": "Shutting down", "Encendiendo": "Starting up",
+    "Depósito de polvo retirado": "Dust bin removed", "Depósito de agua retirado": "Water tank removed",
+    "Depósito de polvo colocado": "Dust bin installed", "Depósito de agua colocado": "Water tank installed",
+    "Restableciendo de fábrica": "Resetting to factory settings",
+    "Ajustes de fábrica restaurados": "Factory settings restored",
+    "Restaurando ajustes de fábrica": "Restoring factory settings",
+    "Reiniciando ajustes de red": "Resetting network settings",
+    "Conectando a la red": "Connecting to the network", "Conectado a la red": "Connected to the network",
+    "¡Estoy aquí!": "I'm here!",
+    "Mantén el botón para reiniciar tras calibrar": "Hold the button to restart after setup",
+    "Asegura el depósito de agua": "Secure the water tank",
+    "Coloca el depósito de polvo o de agua": "Install the dust bin or water tank",
+    "Batería baja, llévame a la base": "Battery low. Send me to the dock",
+    "Ponme en suelo llano para empezar": "Place me on a flat floor to start",
+    "Batería baja, cárgame": "Battery low. Please charge me",
+    "Sácame de la base para apagar": "Remove me from the dock to turn me off",
+    "Batería baja, necesito cargar más": "Battery low. I need more charge",
+    "Actualizando, prueba más tarde": "Updating. Try again later",
+    "Reubicación correcta, sigo limpiando": "Location found. Resuming cleaning",
+    "Limpia el sensor del radar": "Clean the radar sensor",
+    "Limpia los sensores anticaída": "Clean the cliff sensors",
+    "Revisa y limpia el parachoques": "Check and clean the bumper",
+    "Estoy atascado, muéveme de sitio": "I'm stuck. Move me somewhere else",
+    "Cargando, recuerda limpiar el depósito": "Charging. Remember to clean the bin",
+    "Llévame a la base a cargar": "Send me to the dock to charge",
+    "Demasiado tiempo en espera, me apago": "Idle too long. Shutting down",
+    "Batería baja, me apago": "Battery low. Shutting down",
+    "Pauso la creación del mapa": "Pausing map creation",
+    "Reanudo la creación del mapa": "Resuming map creation",
+    "Creando el mapa": "Creating the map",
+    "Empieza fregado programado": "Scheduled mopping starts",
+    "Empieza fregado de zona programado": "Scheduled area mopping starts",
+    "Empieza a fregar": "Mopping starts",
+    "Empieza fregado de esquinas": "Corner mopping starts",
+    "Empieza fregado de zona": "Area mopping starts",
+    "Empieza fregado de un punto": "Spot mopping starts",
+    "Reanudo el fregado": "Resuming mopping", "Fregado en pausa": "Mopping paused",
+    "Fregado terminado, vuelvo a la base": "Mopping done. Returning to the dock",
+    "Batería cargada, reanudo el fregado": "Battery charged. Resuming mopping",
+    "Actualiza con al menos 30% de batería": "Charge the battery to at least 30% before updating",
+    "Actualización correcta": "Update complete",
+    "Empieza limpieza personalizada programada": "Scheduled custom cleaning starts",
+    "Empieza limpieza personalizada": "Custom cleaning starts",
+    "Saliendo del modo de actualización": "Leaving update mode",
+    "Actualizando firmware, 5-10 minutos": "Updating firmware. This takes 5–10 minutes",
+    "Saliendo de la configuración de red": "Leaving network setup",
+    "Batería cargada, reanudo el mapa": "Battery charged. Resuming the map",
+    "Cargando, limpia el depósito de polvo y agua": "Charging. Clean the dust bin and water tank",
+    "Ubicándome, espera": "Finding my location. Please wait",
+    "Ubicación correcta": "Location found",
+    "Depósito de agua suelto, recolócalo": "Water tank is loose. Refit it",
+    "Zona prohibida detectada, muéveme y reinicia": "No-go zone found. Move me and restart",
+    "Primera limpieza: empieza desde la base": "First clean: start from the dock",
+    "No llegué al punto, limpieza incompleta": "Could not reach the spot. Cleaning incomplete",
+    "No alcancé algunas zonas, limpieza incompleta": "Could not reach some areas. Cleaning incomplete",
+    "Fallo al ubicarme": "Could not find my location",
+    "El mapa cambió, rehago el mapa": "Map changed. Rebuilding it",
+    "Fallo al actualizar, reinténtalo": "Update failed. Try again",
+    "Restablecer de fábrica": "Reset to factory settings",
+}
+
+
+def pagina(lang="es"):
     bz = base_zip()
     frases = frases_base()
     reemp = set(os.path.splitext(f)[0] for f in os.listdir(REEMP)
                 if not f.startswith("."))
     po = pack_out()
     ip = ip_local()
-    h = [CSS, "<h1>Ponle la voz que quieras a tu aspirador Xiaomi</h1>",
+    h = [CSS, "<nav class='lang'><a href='/?lang=es'>🇪🇸 Español</a><a href='/?lang=en'>🇬🇧 English</a></nav>",
+         "<h1>Ponle la voz que quieras a tu aspirador Xiaomi</h1>",
          "<p class='muted'>Probado con Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`). "
          "Todo se queda en tu PC: los audios que subas <b>no se comparten</b> ni salen de tu equipo.</p>"]
 
@@ -287,12 +442,21 @@ def pagina():
     if _estado.get("testmsg"):
         h.append(f"<pre class='muted'>{_estado['testmsg']}</pre>")
     h.append("</div>")
-    return "\n".join(h)
+    page = "\n".join(h)
+    if lang == "en":
+        for es, en in TR_EN.items():
+            page = page.replace(es, en)
+    return page
 
 
 @app.route("/")
 def index():
-    return Response(pagina(), mimetype="text/html")
+    lang = request.args.get("lang", request.cookies.get("ijai_lang", "es"))
+    if lang not in ("es", "en"):
+        lang = "es"
+    response = Response(pagina(lang), mimetype="text/html")
+    response.set_cookie("ijai_lang", lang, samesite="Lax")
+    return response
 
 
 @app.route("/test", methods=["POST"])
