@@ -4,11 +4,11 @@ Para quien cree el repositorio (p. ej. otra IA). Nada de esto es sensible.
 
 ## Descripción (campo "Description")
 
-> Pon voces/sonidos personalizados en robots aspiradores Xiaomi/Mijia (chipset ijai.vacuum, p. ej. Robot Vacuum-Mop 2S) sin rootear. Manda la acción oficial download-voice por la nube y sirve el pack desde un servidor HTTP local. Incluye interfaz web y demo de bips originales.
+> Cambia las voces del Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`) sin root. Prepara el pack desde una interfaz local y envíalo al robot por la nube de Xiaomi.
 
 Versión corta (EN):
 
-> Flash custom voice/sound packs onto Xiaomi/Mijia *ijai.vacuum* robot vacuums without root. Local web UI included.
+> Change the voice on the Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`) without root. Prepare and send the pack through a local web interface.
 
 ## Topics
 

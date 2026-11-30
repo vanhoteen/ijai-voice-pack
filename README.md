@@ -1,9 +1,9 @@
-# ijai-voice-pack
+# ijai-voice-pack para Xiaomi Robot Vacuum-Mop 2S
 
-Instala **voces/sonidos personalizados** en robots aspiradores Xiaomi/Mijia con chipset
-**`ijai.vacuum`** (p. ej. Robot Vacuum-Mop 2S, `ijai.vacuum.v19`) **sin rootear** y sin
-Valetudo. Funciona mandando la acción oficial `download-voice` **a través de la nube de
-Xiaomi** y sirviéndole al robot un pack `.zip` desde un servidor HTTP local.
+Cambia las voces del Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`) sin root.
+También puede servir con otros robots Xiaomi/Mijia que usen el chipset `ijai.vacuum`.
+Envía la acción oficial `download-voice` a través de la nube de Xiaomi y sirve el pack
+`.zip` al robot desde un servidor HTTP local.
 
 > **EN (TL;DR):** Flash custom voice/sound packs onto Xiaomi *ijai.vacuum* robots
 > **without root**. It sends the official `download-voice` MIoT action through Xiaomi's

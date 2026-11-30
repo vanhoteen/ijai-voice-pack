@@ -132,7 +132,7 @@ def pagina():
                 if not f.startswith("."))
     po = pack_out()
     ip = ip_local()
-    h = [CSS, "<h1>🤖 ijai-voice-pack · interfaz local</h1>",
+    h = [CSS, "<h1>ijai-voice-pack · Xiaomi Robot Vacuum-Mop 2S</h1>",
          "<p class='muted'>Todo se queda en tu PC. Los audios que subas "
          "<b>no se comparten</b> ni salen de tu equipo.</p>"]
 
