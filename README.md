@@ -79,10 +79,11 @@ Pon **solo audio que tengas derecho a usar** (propio, con licencia o de dominio 
 
 - El **generador de bips** incluido (`beep_gen.py`): original, sin copyright.
 - Bancos con licencia clara, p. ej. [freesound.org](https://freesound.org) (busca CC0).
-- Existen sets de sonidos para dróides en la comunidad de montadores (p. ej.
-  [PrintedDroid/Astromech-Sounds](https://github.com/PrintedDroid/Astromech-Sounds)).
-  **Comprueba tú la licencia y úsalos solo para uso personal**: muchos contienen audio de
-  películas con copyright y no son redistribuibles. Este proyecto no incluye ni aloja ese audio.
+- Existen sets de sonidos para dróides en la comunidad de montadores. Como ejemplo de ZIP
+  compatible puedes consultar los [sonidos R2-D2 de Printed Droid](https://printed-droid.com/kb/r2d2-sounds/)
+  y el [repositorio Astromech-Sounds en GitHub](https://github.com/PrintedDroid/Astromech-Sounds).
+  Printed Droid indica que no tiene los derechos de esos MP3. Comprueba los derechos y consigue
+  permiso de los titulares antes de usarlos. Este proyecto no incluye ni aloja esos audios.
 
 ---
 
@@ -103,9 +104,11 @@ export TOKEN_EXTRACTOR_DIR="$PWD/Xiaomi-cloud-tokens-extractor"
 python3 scripts/webui.py                       # abre http://localhost:8000
 ```
 
-Desde la web: **inicias sesión con QR** (escaneas con la app Mi Home), pulsas **Buscar mis
-robots** (el DID se rellena solo), subes un **ZIP con tus sonidos** (se reparten entre las
-frases), **Construir** y **Enviar**.
+Desde la web: **inicia sesión con QR** (escanea con la app Mi Home), luego elige cómo preparar
+los sonidos: **A)** sube un ZIP y la herramienta reparte sus audios entre las 91 frases; **B)**
+sube archivos sueltos con el nombre exacto de las frases que quieras sustituir; o **C)** genera
+bips sintéticos originales para probar. Después pulsa **Construir pack.zip**, busca el robot,
+elige un idioma y pulsa **Enviar al robot**. Para probarlo, usa **Localizar** (dice «¡Estoy aquí!»).
 
 > **Privacidad:** el login se ejecuta **en tu ordenador**. Tus credenciales **no se guardan
 > ni se envían a nadie**: solo hablan con los servidores oficiales de Xiaomi para entrar. En

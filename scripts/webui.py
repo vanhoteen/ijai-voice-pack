@@ -181,16 +181,23 @@ def pagina():
 
     # 2. Audios
     h.append("<div class='card'><h2>2 · Tus sonidos</h2>")
-    h.append("<p class='muted'>Dos formas (todo se queda en tu PC):</p>")
-    h.append("<p><b>A) Un ZIP con tus sonidos</b> y los reparto solo entre las 91 frases. "
-             "Si aún no hay pack base, se crea uno automáticamente. "
-             "<span class='muted'>(Sirve cualquier carpeta de sonidos comprimida; p. ej. sets "
-             "de la comunidad como PrintedDroid/Astromech-Sounds — comprueba su licencia y úsalos "
-             "solo para uso personal.)</span></p>"
+    h.append("<p class='muted'>Flujo fácil: 1) inicia sesión, 2) añade sonidos, "
+             "3) construye <code>pack.zip</code> y 4) envíalo al robot.</p>")
+    h.append("<p><b>A) Usar un ZIP de sonidos (lo más fácil)</b>: elige un ZIP y la herramienta "
+             "reparte automáticamente sus audios entre las 91 frases. Después ve a "
+             "<b>3 · Construir pack</b> y luego a <b>4 · Enviar al robot</b>. "
+             "Como ejemplos externos puedes consultar los <a href='https://printed-droid.com/kb/r2d2-sounds/' "
+             "target='_blank' rel='noopener'>sonidos de R2-D2 de Printed Droid</a> y su "
+             "<a href='https://github.com/PrintedDroid/Astromech-Sounds' target='_blank' rel='noopener'>" 
+             "repositorio en GitHub</a>. La página indica que quien los publica no tiene los derechos "
+             "de los MP3: comprueba los derechos y consigue permiso antes de usarlos. No se incluyen "
+             "ni se descargan desde esta herramienta.</p>"
              "<form method=post action=/upload_zip enctype=multipart/form-data>"
              "<input type=file name=f accept=.zip required> <button class=sec>Subir ZIP y repartir</button></form>")
-    h.append("<p style='margin-top:10px'><b>B) Archivos sueltos</b> con el nombre EXACTO de la frase "
-             "(para afinar alguno). O genera bips sin copyright con <code>beep_gen.py</code>.</p>"
+    h.append("<p style='margin-top:10px'><b>B) Sustituir sonidos concretos</b>: sube archivos sueltos "
+             "con el nombre EXACTO de cada frase (de las 91) para personalizar solo esas frases.</p>"
+             "<p><b>C) Probar sin buscar audios</b>: genera bips sintéticos originales con "
+             "<code>beep_gen.py</code>.</p>"
              "<form method=post action=/upload_audio enctype=multipart/form-data>"
              "<input type=file name=f multiple required> <button class=sec>Añadir sueltos</button></form>")
     if frases:
