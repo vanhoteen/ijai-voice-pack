@@ -2,7 +2,10 @@
 """Interfaz web LOCAL para ijai-voice-pack.
 
 Todo se queda en tu PC: los audios que subas NO se comparten ni salen de tu equipo.
-Sirve también el pack al robot, así que el robot descarga de este mismo servidor.
+
+SEGURIDAD: el panel (sesión, enviar, cerrar sesión) escucha SOLO en 127.0.0.1, así que
+nadie más en tu red puede abrirlo ni usar tu sesión de Xiaomi. Aparte, un segundo servidor
+escucha en la red pero sirve ÚNICAMENTE /pack.zip (lo único que el robot necesita descargar).
 
 Arranque:
     pip install flask
@@ -13,6 +16,7 @@ Login en la nube (una vez, en otra terminal, evita el 2FA por correo):
     python3 scripts/cloud_send.py --login-qr
 """
 import json, os, random, shutil, socket, stat, subprocess, sys, tempfile, threading, zipfile
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from flask import Flask, request, redirect, send_file, Response
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +28,8 @@ for d in (BASE, REEMP, OUT):
     os.makedirs(d, exist_ok=True)
 
 TSV_FRASES = os.path.join(RAIZ, "phrases_ijai_vacuum_v19.tsv")
-PUERTO = int(os.environ.get("PORT", "8000"))
+PUERTO = int(os.environ.get("PORT", "8000"))          # panel: SOLO localhost
+PUERTO_PACK = int(os.environ.get("PACK_PORT", str(PUERTO + 1)))  # pack.zip: a la red
 
 
 def descripciones():
@@ -252,7 +257,7 @@ def pagina():
              "no inventado.</p>")
     h.append(f"<p style='margin-top:8px'>IP de este PC (detectada; cámbiala solo si el robot "
              f"no la alcanza): <input name=ip value='{ip}' size=15> "
-             f"<span class='muted'>→ el robot descargará de <code>http://{ip}:{PUERTO}/pack.zip</code>. "
+             f"<span class='muted'>→ el robot descargará de <code>http://{ip}:{PUERTO_PACK}/pack.zip</code>. "
              "El PC y el robot deben estar en la misma red.</span></p></form>")
     if _estado["send"]:
         h.append(f"<pre class='muted'>{_estado['send']}</pre>")
@@ -345,6 +350,32 @@ def build():
 def servir_pack():
     po = pack_out()
     return send_file(po) if po else ("no hay pack", 404)
+
+
+class SoloPack(BaseHTTPRequestHandler):
+    """Servidor mínimo expuesto a la red: solo entrega /pack.zip, nada más."""
+    def do_GET(self):
+        ruta = self.path.split("?", 1)[0]
+        if ruta == "/pack.zip":
+            po = pack_out()
+            if po:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Length", str(os.path.getsize(po)))
+                self.end_headers()
+                with open(po, "rb") as fh:
+                    shutil.copyfileobj(fh, self.wfile)
+                return
+        self.send_response(404)
+        self.end_headers()
+
+    def log_message(self, *a):
+        pass
+
+
+def arrancar_servidor_pack():
+    srv = HTTPServer(("0.0.0.0", PUERTO_PACK), SoloPack)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 
 @app.route("/login_start", methods=["POST"])
@@ -461,7 +492,7 @@ def send():
     po = pack_out()
     if not po:
         return redirect("/")
-    url = f"http://{request.form['ip']}:{PUERTO}/pack.zip"
+    url = f"http://{request.form['ip']}:{PUERTO_PACK}/pack.zip"
     r = subprocess.run([sys.executable, os.path.join(SCR, "cloud_send.py"),
                         request.form["did"], request.form["vid"], url, md5_de(po)],
                        capture_output=True, text=True, env=os.environ.copy())
@@ -470,5 +501,7 @@ def send():
 
 
 if __name__ == "__main__":
-    print(f"Abre http://localhost:{PUERTO}  (el robot usará http://{ip_local()}:{PUERTO}/pack.zip)")
-    app.run(host="0.0.0.0", port=PUERTO, debug=False)
+    arrancar_servidor_pack()
+    print(f"Panel (solo este PC):  http://localhost:{PUERTO}")
+    print(f"El robot descargará:   http://{ip_local()}:{PUERTO_PACK}/pack.zip  (solo sirve el pack)")
+    app.run(host="127.0.0.1", port=PUERTO, debug=False)

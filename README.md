@@ -90,7 +90,12 @@ Pon **solo audio que tengas derecho a usar** (propio, con licencia o de dominio 
 
 Una app **local** en el navegador para hacerlo todo sin tocar la terminal: subir el pack
 base, soltar tus audios, construir y enviar al robot. **Todo se queda en tu PC; los audios
-que subas no se comparten.** Sirve además el pack al robot desde el mismo servidor.
+que subas no se comparten.**
+
+> **Seguridad:** el panel (sesión, enviar, cerrar sesión) escucha **solo en `127.0.0.1`**:
+> nadie más de tu red puede abrirlo ni usar tu sesión. En paralelo, un segundo servidor
+> escucha en la red pero sirve **únicamente `/pack.zip`** (puerto `PORT+1`, 8001 por defecto),
+> que es lo único que el robot necesita descargar.
 
 ```bash
 pip install flask
