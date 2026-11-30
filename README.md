@@ -37,7 +37,7 @@ python3 scripts/webui.py
 Cuando Terminal muestre `http://localhost:8000`, abre esa dirección en Safari o en tu
 navegador. Deja Terminal abierta mientras uses la interfaz.
 
-La próxima vez, abre Terminal y pega esto. Si guardaste la carpeta en otro sitio, ajusta la primera línea:
+Cada vez que quieras volver a abrir la interfaz, abre Terminal y pega esto. No hace falta repetir la instalación. Si guardaste la carpeta en otro sitio, ajusta la primera línea:
 
 ```bash
 cd ijai-voice-pack
