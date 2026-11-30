@@ -132,9 +132,9 @@ def pagina():
                 if not f.startswith("."))
     po = pack_out()
     ip = ip_local()
-    h = [CSS, "<h1>ijai-voice-pack · Xiaomi Robot Vacuum-Mop 2S</h1>",
-         "<p class='muted'>Todo se queda en tu PC. Los audios que subas "
-         "<b>no se comparten</b> ni salen de tu equipo.</p>"]
+    h = [CSS, "<h1>Ponle la voz que quieras a tu aspirador Xiaomi</h1>",
+         "<p class='muted'>Probado con Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`). "
+         "Todo se queda en tu PC: los audios que subas <b>no se comparten</b> ni salen de tu equipo.</p>"]
 
     # 0. Cuenta / login
     extractor0 = os.environ.get("TOKEN_EXTRACTOR_DIR", "")

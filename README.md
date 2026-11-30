@@ -1,4 +1,4 @@
-# ijai-voice-pack para Xiaomi Robot Vacuum-Mop 2S
+# Ponle la voz que quieras a tu aspirador Xiaomi
 
 Cambia las voces del Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`) sin root.
 También puede servir con otros robots Xiaomi/Mijia que usen el chipset `ijai.vacuum`.

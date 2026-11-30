@@ -4,11 +4,11 @@ Para quien cree el repositorio (p. ej. otra IA). Nada de esto es sensible.
 
 ## Descripción (campo "Description")
 
-> Cambia las voces del Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`) sin root. Prepara el pack desde una interfaz local y envíalo al robot por la nube de Xiaomi.
+> Ponle la voz que quieras a tu aspirador Xiaomi. Probado con el Robot Vacuum-Mop 2S (`ijai.vacuum.v19`). Prepara y envía el pack desde una interfaz local, sin root.
 
 Versión corta (EN):
 
-> Change the voice on the Xiaomi Robot Vacuum-Mop 2S (`ijai.vacuum.v19`) without root. Prepare and send the pack through a local web interface.
+> Give your Xiaomi robot vacuum a new voice. Tested with the Robot Vacuum-Mop 2S (`ijai.vacuum.v19`). Prepare and send voice packs through a local web interface, without root.
 
 ## Topics
 
